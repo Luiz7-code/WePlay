@@ -1,0 +1,6 @@
+@echo off
+setlocal
+set "WEPLAY_PASTA=%~dp0"
+powershell.exe -NoProfile -Command "$dir=[IO.Path]::GetFullPath($env:WEPLAY_PASTA); $file=Join-Path $dir 'index.html'; if(-not (Test-Path -LiteralPath $file -PathType Leaf)){ Write-Error 'Extraia o ZIP inteiro antes de abrir.'; exit 1 }; $url=[Uri]::new($file).AbsoluteUri; $roots=@([Environment]::GetFolderPath('ProgramFilesX86'),$env:ProgramFiles,$env:LOCALAPPDATA); foreach($b in @(@{Name='edge';Exe='msedge.exe';Sub='Microsoft\Edge\Application'},@{Name='chrome';Exe='chrome.exe';Sub='Google\Chrome\Application'})){ $paths=@(); $cmd=Get-Command $b.Exe -ErrorAction SilentlyContinue; if($cmd){$paths+=$cmd.Source}; foreach($root in $roots){ if($root){$paths+=(Join-Path (Join-Path $root $b.Sub) $b.Exe)} }; foreach($path in $paths){ if(Test-Path -LiteralPath $path -PathType Leaf){ $profile=Join-Path $env:LOCALAPPDATA ('WePlay\Navegador\'+$b.Name); $profileArg='--user-data-dir='+[char]34+$profile+[char]34; try{Start-Process -FilePath $path -ArgumentList @($profileArg,'--start-fullscreen','--new-window','--no-first-run','--no-default-browser-check',($url+'?weplayTelaCheia=1')) -ErrorAction Stop; exit 0}catch{} } } }; Write-Host 'Edge/Chrome nao encontrados. Pressione F11 no navegador padrao.'; Start-Process -FilePath $url"
+if errorlevel 1 pause
+endlocal

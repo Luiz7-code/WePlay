@@ -1,0 +1,26 @@
+WORLD PEACER | CALIBRAÇÃO DO FLIPERAMA
+
+Extraia o ZIP e abra index.html. Para instalar no WePlay, substitua
+só o jogos/World Peacer/index.html. O jogo continua em um único HTML,
+com imagens e calibrador embutidos. Não é preciso copiar scripts.
+
+1. Entre em Opções > Calibrar fliperama.
+2. Escolha Controle USB ou Placa que envia teclas. Em USB, pressione
+   uma botoeira para o navegador detectar o dispositivo e selecione-o.
+   Solte tudo, centralize o joystick e clique em Registrar repouso.
+3. Use Calibrar os 9 comandos ou Ajustar numa linha. Pressione e solte
+   quando o painel pedir. O USB aceita botões, eixos e POV/Hat.
+4. Abra a coluna Ações para marcar uma ou mais funções no mesmo botão.
+5. Use Aplicar e salvar. O perfil fica no navegador, separado do WePlay.
+   Você pode exportar/importar JSON e restaurar o padrão.
+
+Mapa inicial das entradas calibradas:
+- Joystick: navegar, andar e controlar a altura durante o voo.
+- K1: voltar nos menus.
+- K2: pular/voar.
+- K3: pausar/retomar.
+- K4: confirmar.
+- L1: ligar/desligar o som.
+
+Teclado e toque padrão continuam disponíveis sem perfil. As funções
+configuradas continuam respeitando as regras, telas e limites do jogo.

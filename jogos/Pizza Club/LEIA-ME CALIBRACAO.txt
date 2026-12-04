@@ -1,0 +1,43 @@
+PIZZA CLUB | CALIBRAÇÃO DO FLIPERAMA
+
+TELA CHEIA NO WINDOWS
+- Extraia o ZIP e abra Iniciar Pizza Club.bat. Ele abre Edge ou Chrome em
+  tela cheia desde o início, sem instalar nada. Use F11 para alternar a
+  tela cheia do navegador. Se Edge e Chrome não forem encontrados, o
+  inicializador usa o navegador padrão e você pode pressionar F11.
+- Ao abrir index.html direto, a página já usa a maior área disponível sem
+  esticar o pixel art. O navegador só pode entrar em tela cheia depois do
+  primeiro clique/toque/tecla. F4 e a opção Tela cheia nas Configurações
+  alternam a tela cheia da página quando o navegador permite.
+- O iniciador independente usa um perfil separado. Calibração salva no
+  navegador anterior não migra automaticamente. Exporte no navegador
+  anterior e importe o JSON nas Configurações do jogo, se necessário.
+- Dentro do WePlay, não use o .bat do Pizza Club. Copie o conteúdo da
+  pasta do jogo para jogos/Pizza Club/ (sem criar outra subpasta) e inicie
+  pelo WePlay. Nenhuma mudança nos outros jogos nem no menu é necessária.
+
+1. Abra Configurações > Calibrar fliperama.
+2. Selecione Controle USB (Gamepad) ou Placa que envia teclas.
+   Em USB, pressione uma botoeira para o navegador detectar o dispositivo.
+   Selecione o controle, solte todos os botões, centralize o joystick e
+   clique em Registrar repouso. Placas de teclado não precisam dessa etapa.
+3. Clique em Calibrar os 9 comandos ou Ajustar numa linha. Acione e solte
+   quando o painel pedir. Controle USB aceita botões, eixos e POV/Hat.
+4. Na coluna Ações, abra uma linha e marque uma ou mais ações. Exemplo:
+   Confirmar/atender + Repetir pedido + Som. Só ações válidas para a
+   tela em que você está são executadas. Direções opostas se substituem.
+5. Clique em Aplicar e salvar. O perfil fica no mesmo navegador e endereço.
+   Exporte um JSON para fazer backup ou levar para outro computador.
+   Para voltar aos controles originais: Restaurar padrão > Aplicar e salvar.
+
+MAPA INICIAL
+- Joystick: andar e navegar nos menus e na cozinha.
+- K1: voltar.
+- K2: repetir o pedido.
+- K3: ligar/desligar a locução.
+- K4: confirmar ou atender um cliente.
+- L1: pausar/retomar.
+
+O jogo mantém os comandos originais de teclado, toque e controle na
+ausência de perfil. A calibração não muda as fases, as receitas nem
+as regras. O perfil do Pizza Club é separado do perfil do WePlay.

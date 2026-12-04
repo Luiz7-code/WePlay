@@ -1,0 +1,46 @@
+WEPLAY | VÁRIAS AÇÕES POR BOTÃO
+
+ATUALIZAR
+Feche o WePlay. Extraia o ZIP na pasta atual do menu, substituindo apenas
+os arquivos do menu. O ZIP não contém a pasta jogos/ nem inclui nenhum jogo.
+Abra Iniciar WePlay.bat. Para o retorno funcionar sem editar os HTMLs dos
+jogos, use o inicializador com Python 3.
+
+ESCOLHER O QUE CADA TECLA FAZ
+1. Abra Modo Dev no menu (F2 também abre) e use a nova senha do menu.
+2. Entre em Calibrar fliperama. A coluna Sinal mostra a tecla ou o botão
+   que foi identificado; abra a coluna Ações para marcar várias opções no mesmo comando.
+3. Marque as ações e clique em Aplicar e salvar. Você não precisa
+   recalibrar os sinais cadastrados no WePlay anterior.
+4. Para calibrar um sinal novo, escolha Controle USB ou Placa que envia
+   teclas. Em USB, registre o repouso com tudo solto. Depois use Ajustar na
+   linha do comando ou Calibrar os 9 comandos.
+
+ABERTURA
+- Ao confirmar JOGAR, aparece uma vinheta curta em pixel art com a cor
+  do jogo. O jogo abre em seguida na mesma aba. Com movimento reduzido
+  no sistema, o WePlay abre o jogo direto, sem animação.
+
+AÇÕES
+- Exemplo: marque Próximo jogo + Ligar / desligar som + Abrir jogo.
+  Ao apertar, o menu muda de jogo e alterna o som; ao soltar, abre o jogo.
+- Para não misturar ordens de navegação contraditórias, vale só uma
+  opção entre Anterior, Próximo, Primeiro e Último por comando.
+- Jogo anterior, próximo, primeiro, último, abrir, som, tela cheia e sem ação.
+- Abrir jogo só dispara ao soltar o botão para não atravessar para a partida.
+- Alternar tela cheia por controle está sujeito ao bloqueio do navegador.
+  Se ele não permitir, use F11 ou abra pelo inicializador em tela cheia.
+- Para voltar de um jogo, atribua "Voltar ao menu · 1 de 2" e
+  "Voltar ao menu · 2 de 2" a dois comandos que possam ser segurados juntos.
+  Se uma parte já estiver em outro comando, ela será movida para o novo.
+  Calibre os dois no mesmo dispositivo (ou no mesmo modo de teclado)
+  e segure-os por cerca de um segundo. Insert (Ins) continua como atalho.
+- Sem perfil, os padrões continuam. Se tirar uma parte da dupla, a dupla
+  não funciona até você atribuir as duas. A tecla Insert permanece.
+- No modo file://, o retorno depende da ponte já presente no jogo e do
+  armazenamento do navegador. Prefira o inicializador para o retorno.
+
+A ação escolhida para uma linha vale para ambos os tipos de entrada, mas
+os sinais de USB e teclado são configurados separadamente. Você pode
+importar ou exportar um JSON. O perfil antigo mantém os sinais e as ações que você já havia escolhido. O menu não altera a jogabilidade
+nem a senha de nenhum jogo.

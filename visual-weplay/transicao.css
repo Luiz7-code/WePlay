@@ -1,0 +1,20 @@
+/* Vinheta de abertura: faixas alternadas e letreiro no estilo do fliperama. */
+#weplay-transicao{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;isolation:isolate}
+#weplay-transicao[hidden]{display:none}
+.weplay-transicao-faixas{position:absolute;inset:0;display:grid;grid-template-rows:repeat(8,minmax(0,1fr));z-index:-1}
+.weplay-transicao-faixas i{display:block;transform:scaleX(0);transform-origin:left;background:
+  repeating-linear-gradient(to bottom,#05061100 0 4px,#0506114d 4px 6px),
+  linear-gradient(90deg,#060912,var(--transicao-escuro,#13102b));
+  animation:weplay-faixa 235ms steps(12,end) calc(14ms * var(--faixa)) both}
+.weplay-transicao-faixas i:nth-child(even){transform-origin:right;background:
+  repeating-linear-gradient(to bottom,#05061100 0 4px,#0506114d 4px 6px),
+  linear-gradient(270deg,#060912,var(--transicao-escuro,#13102b))}
+.weplay-transicao-placa{max-width:90vw;padding:clamp(12px,2.5vw,28px) clamp(18px,4vw,54px);border:4px solid var(--transicao-acento,#a9ff47);
+  color:#f8fff5;background:#0b101a;box-shadow:inset 0 0 0 4px #20213a,7px 7px 0 #02040a;text-align:center;
+  animation:weplay-plaquinha 110ms steps(3,end) 195ms both}
+.weplay-transicao-placa span,.weplay-transicao-placa strong{display:block;text-transform:uppercase;text-shadow:3px 3px #000}
+.weplay-transicao-placa span{color:var(--transicao-acento,#a9ff47);font-size:clamp(13px,1.9vw,26px);margin-bottom:8px}
+.weplay-transicao-placa strong{font-size:clamp(19px,4vw,58px);overflow-wrap:anywhere}
+@keyframes weplay-faixa {to{transform:scaleX(1)}}
+@keyframes weplay-plaquinha {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#weplay-transicao{display:none}}

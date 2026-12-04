@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- v4.9 · MOBILE: sem zoom/pinça, ocupa a tela toda (inclusive área do notch) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#08060e">
+<link rel="icon" href="data:,">
+<title>Is Five Cats: Em Busca do Fio Sagrado</title>
+<meta name="description" content="Is Five Cats · Jogo de plataforma arcade 2D: Em Busca do Fio Sagrado">
+<script>
+(() => {
+    let falhou = false;
+    const mostrar = (texto, fatal = false) => {
+        if (fatal && falhou) return;
+        if (fatal) falhou = true;
+        const atualizar = () => {
+            const aviso = document.getElementById('boot-status');
+            aviso.hidden = !texto;
+            aviso.textContent = texto;
+        };
+        if (document.getElementById('boot-status')) atualizar();
+        else document.addEventListener('DOMContentLoaded', atualizar, {once:true});
+        if (fatal) console.error('[Is Five Cats]', texto);
+    };
+    window.inicioJogo = {
+        get falhou() { return falhou; },
+        erro: texto => mostrar(texto, true),
+        pronto: () => { if (!falhou) mostrar(''); }
+    };
+    addEventListener('error', evento => {
+        if (evento.target instanceof HTMLElement) {
+            const arquivo = evento.target.getAttribute('src') || evento.target.getAttribute('href');
+            if (arquivo && evento.target.matches('script, link[rel="stylesheet"]')) {
+                mostrar('Falha ao carregar ' + arquivo + '. Extraia o ZIP inteiro e confira as pastas js/ e css/.', true);
+            }
+        } else if (evento.message && !document.getElementById('boot-status')?.hidden) {
+            mostrar('Erro ao iniciar o jogo: ' + evento.message, true);
+        }
+    }, true);
+})();
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ★ v4.8 · UI LIMPA: o botão/legenda "(F) Tela cheia" foi REMOVIDO daqui; a tela cheia agora é automática no 1º clique/tecla (ver js/ui.js e startGame em js/game.js) -->
+<div id="bar"><!-- ★ CORREÇÃO UI PAUSE (v3.6): botão PAUSE agora na barra superior (sempre visível durante o gameplay; escondido só em menus/cutscenes) -->
+<button id="pause-btn" type="button" title="★ Pausar ou retomar" aria-label="Pausar o jogo" hidden>★ PAUSAR</button></div>
+<p id="boot-status" role="status">Carregando Is Five Cats…</p>
+<noscript>Ative o JavaScript do navegador para jogar.</noscript>
+<canvas id="c" aria-label="Jogo Is Five Cats"></canvas>
+<!-- ===== v4.9 · OVERLAY DE CONTROLES TOUCH (gamepad virtual): aparece só em celular/tablet durante a jogabilidade; CSS em "BOTÕES VIRTUAIS" e ouvintes touchstart/touchmove/touchend em js/ui.js ===== -->
+<div id="pad" class="touch-overlay" aria-label="Controles de toque">
+    <div class="dpad-left">
+        <button id="btn-left" class="touch-btn" data-acao="esquerda" type="button" aria-label="Esquerda"><span class="ico">◄</span></button>
+        <button id="btn-right" class="touch-btn" data-acao="direita" type="button" aria-label="Direita"><span class="ico">►</span></button>
+    </div>
+    <div class="actions-right">
+        <button id="radar-btn" class="touch-btn mini" type="button" aria-label="Ver o progresso"><span class="ico">△</span><small>PROGRESSO</small></button>
+        <button id="atk-btn" class="touch-btn action-btn" data-acao="atacar" type="button" aria-label="Atacar" style="display:none"><span class="ico">□</span><small>ATACAR</small></button>
+        <button id="btn-jump" class="touch-btn action-btn" data-acao="pular" type="button" aria-label="Pular"><span class="ico">×</span><small>PULAR</small></button>
+    </div>
+</div>
+<!-- v4.9 · AVISO DE ORIENTAÇÃO: pede para girar o celular quando aberto em retrato (portrait) -->
+<div id="rotate-overlay" role="alert" hidden>
+    <div class="rot-box">
+        <div class="rot-phone" aria-hidden="true">📱</div>
+        <h2>Gire o celular</h2>
+        <p>Para jogar, coloque o aparelho na posição <b>horizontal</b> (paisagem).</p>
+        <button id="rot-ignore" type="button">Jogar assim mesmo</button>
+    </div>
+</div>
+<!-- v3.5 · LIMPEZA DE UI: o texto fixo com o mapeamento de teclas (antes <p id="controls-desc">) foi removido; as dicas agora aparecem no tutorial interativo -->
+
+<!-- ===== v3.4 · BANCO DE PERGUNTAS (CRUD sobre o localStorage): oculto; só abre pelo painel do Modo DEV após a senha 1319# ===== -->
+<div id="qm-app" hidden role="dialog" aria-modal="true" aria-label="Gerenciador de Perguntas">
+  <div class="qm-head">
+    <h1>🛠 Banco de Perguntas <span class="ver">v4.0 · Modo DEV</span></h1>
+    <div class="qm-actions">
+      <button id="qm-back" type="button">← Voltar ao Modo Desenvolvedor</button>
+      <button id="qm-play" type="button">Fechar Banco</button>
+      <button id="qm-reset" type="button" class="danger">Restaurar perguntas originais</button>
+    </div>
+  </div>
+  <div id="qm-status" role="status"></div>
+  <div class="qm-main">
+    <section class="qm-left" aria-label="Lista de perguntas">
+      <div id="qm-tabs"></div>
+      <div id="qm-dif-tabs" aria-label="Filtro por dificuldade"></div>
+      <p id="qm-info"></p>
+      <div id="qm-list"></div>
+    </section>
+    <section class="qm-right" aria-label="Adicionar pergunta">
+      <h2>Adicionar pergunta</h2>
+      <form id="qm-form" autocomplete="off">
+        <label for="qm-bank">Banco (onde a pergunta aparece)</label>
+        <select id="qm-bank"></select>
+        <label for="qm-subj">Matéria</label>
+        <input id="qm-subj" type="text" list="qm-subjs" maxlength="30" placeholder="Ex.: História, Matemática, Inglês">
+        <datalist id="qm-subjs"></datalist>
+        <!-- v4.0 · TAG OBRIGATÓRIA de Ano Escolar / Dificuldade (filtra as perguntas por dificuldade no jogo) -->
+        <label for="qm-dif">Ano escolar / Dificuldade <span class="qm-req" aria-hidden="true">* obrigatório</span></label>
+        <select id="qm-dif" required>
+          <option value="">— Selecione —</option>
+          <option value="facil">Fácil · 6º/7º ano</option>
+          <option value="medio">Médio · 8º/9º ano</option>
+          <option value="dificil">Difícil · Ensino Médio</option>
+        </select>
+        <label for="qm-q">Pergunta</label>
+        <textarea id="qm-q" maxlength="200" placeholder="Digite o enunciado"></textarea>
+        <label>Alternativas (marque a correta)</label>
+        <div class="qm-opt"><input type="radio" name="qm-a" value="0" aria-label="A é a correta" checked><b>A</b><input id="qm-o0" type="text" maxlength="50" aria-label="Alternativa A"></div>
+        <div class="qm-opt"><input type="radio" name="qm-a" value="1" aria-label="B é a correta"><b>B</b><input id="qm-o1" type="text" maxlength="50" aria-label="Alternativa B"></div>
+        <div class="qm-opt"><input type="radio" name="qm-a" value="2" aria-label="C é a correta"><b>C</b><input id="qm-o2" type="text" maxlength="50" aria-label="Alternativa C"></div>
+        <div class="qm-opt"><input type="radio" name="qm-a" value="3" aria-label="D é a correta"><b>D</b><input id="qm-o3" type="text" maxlength="50" aria-label="Alternativa D"></div>
+        <label for="qm-e">Explicação (opcional, mostrada ao acertar)</label>
+        <input id="qm-e" type="text" maxlength="160">
+        <p class="qm-hint">Cada pergunta vira uma caixa numerada na fase, na dificuldade escolhida. Se houver mais perguntas que o máximo de caixas que a fase comporta, o jogo sorteia as que aparecem a cada partida.</p>
+        <button type="submit">＋ Adicionar pergunta</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<!-- DEV MODE: botão de acesso + modal (senha em campo de texto convencional) e painel -->
+<button id="dev-btn" type="button" title="Modo desenvolvedor">desenvolvedor</button>
+<div id="dev-ov"><div class="dev-box" role="dialog" aria-modal="true" aria-label="Modo Desenvolvedor">
+  <div id="dev-auth"><h2>Modo Desenvolvedor</h2>
+    <label for="dev-pass">Senha</label><input id="dev-pass" type="password" autocomplete="off" spellcheck="false" maxlength="32">
+    <div id="dev-err" role="alert"></div>
+    <div class="dev-row"><button id="dev-ok" type="button">Entrar</button><button id="dev-cancel" type="button">Cancelar</button></div></div>
+  <div id="dev-panel" hidden><h2>Painel do Desenvolvedor</h2>
+    <h3>Seleção de fases (ignora bloqueio)</h3><div class="dev-row" id="dev-levels"></div>
+    <h3>Personagem (troca livre, vale na hora)</h3><div class="dev-row" id="dev-skins"></div>
+    <h3>Opções de teste (só nesta sessão)</h3>
+    <div class="dev-row" aria-label="Opções de teste">
+        <button id="dev-imortal" type="button" aria-pressed="false">Imortalidade: desligada</button>
+        <button id="dev-infinita" type="button" aria-pressed="false">Munição infinita: desligada</button>
+        <button id="dev-derrotar-boss" type="button" aria-describedby="dev-boss-dica" disabled>Derrotar o Cachorrão</button>
+    </div>
+    <p id="dev-boss-dica">Disponível durante a batalha contra o Cachorrão.</p>
+    <h3>Fliperama</h3><div class="dev-row"><button id="dev-calibracao" type="button" aria-haspopup="dialog">Calibrar fliperama</button></div>
+    <h3>Ranking</h3><div class="dev-row"><button id="dev-rk" type="button">Zerar Ranking Top 10</button></div>
+    <!-- v3.4: acesso ao Banco de Perguntas movido para DENTRO do painel (só aparece após a senha 1319#) -->
+    <h3>Banco de Perguntas</h3><div class="dev-row"><button id="dev-qb" type="button">Acessar Banco de Perguntas</button></div>
+    <div class="dev-row" style="margin-top:14px"><button id="dev-close" type="button">Fechar painel</button><button id="dev-logout" type="button">Sair do modo dev</button></div>
+    <p id="dev-msg" role="status"></p></div>
+</div></div>
+
+
+<dialog id="cal-dialogo" aria-labelledby="cal-titulo">
+  <h2 id="cal-titulo">Calibração do fliperama</h2>
+  <p>Configure o sinal físico e marque várias opções na coluna Ações. Exemplo: Pular + Atacar + Ver progresso.</p>
+  <label>Tipo de entrada <select id="cal-modo"><option value="usb">Controle USB (Gamepad)</option><option value="teclado">Placa que envia teclas</option></select></label>
+  <div id="cal-usb">
+    <label>Dispositivo <select id="cal-dispositivo"></select></label>
+    <button id="cal-repouso" type="button">1. Registrar repouso</button>
+    <small>Solte as botoeiras e centralize o joystick. Controle do perfil: <span id="cal-origem"></span>.</small>
+    <label>Leitura do eixo <select id="cal-eixo"><option value="auto">Automática</option><option value="axis">Analógico</option><option value="hat">POV / Hat</option></select></label>
+    <label>Sinal <select id="cal-sinal"><option value="">Automático</option></select></label>
+  </div>
+  <div class="cal-botoes">
+    <button id="cal-sequencia" type="button">Calibrar os 9 comandos</button>
+    <button id="cal-pular" type="button">Pular etapa</button>
+    <button id="cal-cancelar" type="button">Cancelar captura</button>
+  </div>
+  <output id="cal-status" aria-live="polite"></output>
+  <p id="cal-ativos">Ativos: nenhum</p>
+  <table><thead><tr><th>Comando</th><th>Sinal</th><th>Ações</th><th>Ajuste</th></tr></thead><tbody id="cal-linhas"></tbody></table>
+  <div class="cal-botoes">
+    <label>Importar perfil JSON <input id="cal-importar" type="file" accept=".json,application/json"></label>
+    <button id="cal-exportar" type="button">Exportar perfil</button>
+  </div>
+  <div class="cal-botoes">
+    <button id="cal-salvar" type="button">Aplicar e salvar</button>
+    <button id="cal-padrao" type="button">Restaurar padrão</button>
+    <button id="cal-fechar" type="button">Voltar ao Modo Dev sem salvar</button>
+  </div>
+</dialog>
+
+<!-- Scripts clássicos carregados em ordem. A página também abre por file://. -->
+<script src="js/config.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/arcade-sinais.js"></script>
+<script src="js/arcade-perfil.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/perguntas.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/cutscene.js"></script>
+<script src="js/arcade-calibracao.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

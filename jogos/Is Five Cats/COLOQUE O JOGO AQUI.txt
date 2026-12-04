@@ -1,0 +1,5 @@
+Is Five Cats
+
+Copie os arquivos extraídos do jogo diretamente para esta pasta.
+O index.html do jogo deve ficar ao lado deste arquivo.
+Não coloque outra pasta com o mesmo nome dentro desta.

@@ -1,0 +1,63 @@
+WEPLAY | MENU DE JOGOS DO FLIPERAMA
+
+COMO ABRIR
+1. Extraia o ZIP inteiro. Não abra o index.html de dentro do ZIP.
+2. Abra “Iniciar WePlay.bat” no Windows com Python 3 e Edge ou Chrome.
+   Deixe o terminal aberto. O menu abre em tela cheia e redireciona a mesma
+   aba para o index.html do jogo. Não há mais moldura ou barra do WePlay no
+   jogo. F11 alterna a tela cheia do navegador.
+3. Escolha com as setas ou o joystick. Enter / Espaço ou X abre o jogo.
+
+COMO VOLTAR
+- Segure juntos Estrela + Triângulo por cerca de um segundo no MESMO controle.
+  Apertar um botão sozinho não volta para o menu. F8 é o atalho no teclado.
+- As pastas usam o padrão de Gamepad USB: Estrela/Options = índice 9 e
+  Triângulo = 3. Se sua placa usar outros índices, altere BOTOES no início
+  de visual-weplay/voltar-fliperama.js.
+- A volta preserva a seleção no menu, mas encerra a partida aberta. Saves
+  dependem do próprio jogo.
+- Pelo servidor do inicializador, o atalho é acrescentado às páginas HTML
+  dos jogos locais sem modificar os arquivos que você copiar. Se abrir por
+  file://, o atalho já vem no Is Five Cats incluso e nas telas de aviso,
+  mas novos jogos precisam do inicializador com Python 3 para essa integração.
+
+OUTROS COMANDOS DO MENU
+- Home e End vão ao primeiro e último jogo; Tab e Shift+Tab percorrem os botões.
+- M liga/desliga o som do menu. F alterna a tela cheia da página; F11 alterna
+  a do navegador. Nos jogos, use os próprios comandos de cada jogo.
+
+PASTAS
+  index.html                         <- menu principal
+  jogos/
+    Techno Monster/index.html
+    Pizza Club/index.html
+    Is Five Cats/index.html
+    World Peacer/index.html
+
+COMO ADICIONAR OS JOGOS
+- O Is Five Cats 5.8 já está instalado. Os avisos usam pixel art e cores dos respectivos jogos.
+- Nas outras três pastas, o index.html inicial é só um aviso de instalação.
+  Extraia o jogo, copie o index.html dele e as pastas/arquivos que ele usa
+  para dentro da pasta com o nome certo, substituindo o aviso.
+- O index.html deve ficar no primeiro nível da pasta do jogo. Exemplo:
+  jogos/Pizza Club/index.html, não jogos/Pizza Club/Pizza Club/index.html.
+- A estrutura interna do jogo (assets, js, css etc.) deve ser preservada.
+  Não mova nem renomeie as quatro pastas do menu. Não é preciso editar o menu.
+- Use a exportação HTML5 de cada jogo e mantenha os arquivos ao lado do
+  index.html original, dentro de sua própria pasta.
+
+ATUALIZAÇÃO DO WEPLAY
+Se você já instalou outros jogos, preserve as suas pastas de jogos.
+Copie o index.html da raiz, a pasta visual-weplay e os três arquivos
+que começam com “Iniciar WePlay”.
+Use o servidor local para ter Estrela + Triângulo e F8 nos jogos que já instalou.
+Copie o index.html de aviso só para as pastas dos jogos que ainda
+não estiverem instalados. Não sobrescreva o index.html de um jogo real.
+
+Nota: no modo servidor, o WePlay usa um perfil separado no navegador e a
+porta local 8765 por padrão, para guardar os saves de forma consistente.
+Saves de outro navegador, perfil ou endereço não são migrados automaticamente.
+
+O Is Five Cats incluso ocupa toda a área útil mantendo 16:9, sem esticar.
+Se já tiver uma cópia sua dele na pasta do menu, preserve-a se tiver alterações.
+Para receber também o ajuste de tamanho incorporado, use a cópia inclusa.

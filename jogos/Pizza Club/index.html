@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pizza Club — Pizzaria Tycoon</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="cbf-protan" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.0000 0.0000 0.0000 0 0 0.4789 0.4769 0.0442 0 0 0.5973 -0.6887 1.0914 0 0 0 0 0 1 0"/></filter>
+<filter id="cbf-deutan" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.0000 0.0000 0.0000 0 0 0.1628 0.7250 0.1122 0 0 0.4547 -0.6454 1.1907 0 0 0 0 0 1 0"/></filter>
+<filter id="cbf-tritan" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.7412 -0.4072 0.6660 0 0 0.0751 0.5852 0.3397 0 0 0.0000 0.0000 1.0000 0 0 0 0 0 1 0"/></filter>
+<filter id="cbf-achro" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0"/></filter>
+</defs></svg>
+<div id="game-root">
+  <div id="stage">
+
+    <canvas id="game-canvas" width="960" height="600"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" style="display:none;">
+      <div class="hud-item" id="hud-name-item" style="display:none;"><span class="hud-label">👤</span> <span id="hud-name"></span></div>
+      <div class="hud-item"><span class="hud-label">FASE</span> <span id="hud-phase">1</span></div>
+      <div class="hud-item"><span class="hud-label">⏱</span> <span id="hud-timer">00:50</span></div>
+      <div class="hud-item">
+        <canvas id="hud-coin-icon" width="16" height="16"></canvas>
+        <span id="hud-money">Dinheiro: $0 / Mínimo: $20</span>
+      </div>
+      <div class="hud-item" id="hearts"></div>
+    </div>
+
+    <div id="banner"></div>
+    <div id="interact-hint">[E] Atender cliente</div>
+    <div id="toast-layer"></div>
+    <div id="msg-banner"></div>
+
+    <div id="controls-mobile">
+      <button id="btn-up">▲</button>
+      <button id="btn-left">◀</button>
+      <button id="btn-down">▼</button>
+      <button id="btn-right">▶</button>
+    </div>
+    <button id="btn-e">E</button>
+
+    <button id="audio-toggle">🔊 Som: ON</button>
+    <div id="pause-overlay">
+      <div>⏸ PAUSADO</div>
+      <div class="pause-sub">Pressione ESC para continuar</div>
+    </div>
+
+    <!-- Kitchen UI -->
+    <div id="kitchen-ui">
+      <div class="kitchen-topbar">
+        <button class="btn dark" id="btn-back-service">← Voltar para Atendimento</button>
+        <div style="color:#fff;font-weight:800;">🍳 COZINHA — FASE <span id="k-phase">1</span></div>
+        <div style="color:#fff;font-weight:800;display:flex;align-items:center;gap:8px;">
+          <span>⏱ <span id="k-timer">00:50</span></span>
+          <span style="display:inline-flex;align-items:center;gap:4px;"><canvas id="k-coin-icon" width="16" height="16"></canvas><span id="k-money">$0</span></span>
+        </div>
+      </div>
+      <div class="kitchen-body">
+        <div class="kitchen-col" id="ing-col">
+          <h4 style="margin-top:0;color:var(--red-dark);">INGREDIENTES</h4>
+        </div>
+        <div class="kitchen-col" id="pizza-col">
+          <div id="bancada">
+            <div id="oven-fx"><canvas id="oven-back" width="90" height="88"></canvas></div>
+            <canvas id="oven-peel" width="80" height="130"></canvas>
+            <canvas id="pizza-canvas" width="280" height="280"></canvas>
+            <div id="oven-glass"><canvas id="oven-front" width="90" height="88"></canvas></div>
+          </div>
+          <div id="detail-panel">
+            <div id="dt-step"></div>
+            <div id="dt-bar"><div id="dt-fill"></div><div id="dt-mark"></div></div>
+            <div id="dt-info"></div>
+          </div>
+          <div id="kitchen-actions">
+            <button class="btn green" id="btn-pronto">✔ PRONTO!</button>
+            <button class="btn dark" id="btn-descartar">🗑 Limpar Pizza</button>
+          </div>
+        </div>
+        <div class="kitchen-col" id="order-col">
+          <h4>PEDIDO ATUAL</h4>
+          <div id="order-checklist"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screens -->
+    <div class="screen active" id="screen-start">
+      <canvas id="start-anim" width="960" height="600"></canvas>
+      <h1 class="title"><span class="accent">Pizza</span> Club</h1>
+      <div class="subtitle">PIZZARIA TYCOON</div>
+      <div class="deco-row"><span>🧀</span><span>🍅</span><canvas id="start-pizza" width="70" height="70"></canvas><span>🌶️</span><span>🫒</span></div>
+      <div id="start-menu">
+        <button class="btn menu-btn" id="menu-start">▶ COMEÇAR JOGO</button>
+        <button class="btn secondary menu-btn" id="menu-settings">⚙ CONFIGURAÇÕES</button>
+        <button class="btn green menu-btn" id="menu-custom">🎨 PERSONALIZAR</button>
+        <button class="btn orange menu-btn" id="menu-ach">🏆 CONQUISTAS</button>
+      </div>
+      <div class="menu-hint">↑ ↓ para escolher • Enter para confirmar</div>
+    </div>
+
+    <div class="screen" id="screen-charselect">
+      <h1 class="title" style="font-size:34px;">Escolha seu Funcionário</h1>
+      <div class="card-row">
+        <div class="char-card" id="card-male">
+          <canvas width="144" height="156"></canvas>
+          <h3>FUNCIONÁRIO</h3>
+          <p>Boné vermelho, avental e muita energia para o balcão.</p>
+        </div>
+        <div class="char-card" id="card-female">
+          <canvas width="144" height="156"></canvas>
+          <h3>FUNCIONÁRIA</h3>
+          <p>Rabo de cavalo, boné vermelho e a mais rápida da cozinha.</p>
+        </div>
+      </div>
+      <button class="btn secondary" id="btn-mode" style="display:none;margin-top:22px;">Modo: NORMAL</button>
+      <button class="btn dark" id="btn-cs-back" style="margin-top:18px;">← Voltar ao menu</button>
+    </div>
+
+    <div class="screen" id="screen-shop">
+      <div id="shop-panel">
+        <h2 id="shop-title">LOJA</h2>
+        <div class="shop-wallet">💰 Carteira: <strong id="shop-avail">$0</strong> <span style="font-weight:700;font-size:12px;color:#4e3620;">— compre primeiro o item OBRIGATÓRIO; o resto é opcional</span></div>
+        <div id="shop-grid"></div>
+        <div style="display:flex;justify-content:center;margin-top:10px;"><button class="btn green" id="btn-start-phase">Iniciar Fase</button></div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-phase-complete">
+      <h1 class="title" style="font-size:38px;">🎉</h1>
+      <div class="subtitle" style="font-size:24px; color:#fff;">Parabéns você passou de fase!</div>
+      <div class="subtitle" id="pc-score" style="margin-top:12px;"></div>
+      <button class="btn" style="margin-top:26px;" id="btn-pc-continue">Continuar</button>
+    </div>
+
+    <div class="screen" id="screen-detail">
+      <h1 class="title" style="font-size:34px;">Como você quer jogar?</h1>
+      <div class="mode-row">
+        <div class="mode-card">
+          <button class="btn" id="btn-mode-std">🍕 PADRÃO</button>
+          <p>Monte a pizza, clique em Pronto e entregue. Do jeito de sempre.</p>
+        </div>
+        <div class="mode-card">
+          <button class="btn orange" id="btn-mode-det">🔥 DETALHADO</button>
+          <p>Abra a massa, monte na ordem certa, asse no forno no ponto e corte em fatias. Pizza bem feita paga mais!</p>
+        </div>
+      </div>
+      <div class="menu-hint">← → ou ↑ ↓ para escolher • Enter para confirmar • Backspace ou Esc volta</div>
+      <button class="btn dark" id="btn-mode-back" style="margin-top:14px;">← Voltar</button>
+    </div>
+
+    <div class="screen" id="screen-lose">
+      <h1 class="title" style="font-size:34px;">😵</h1>
+      <div class="subtitle" style="font-size:22px; color:#fff;">Ops, você errou, tente novamente.</div>
+      <button class="btn" style="margin-top:26px;" id="btn-retry">Tentar novamente</button>
+    </div>
+
+    <div class="screen" id="screen-complete">
+      <canvas id="victory-canvas" width="960" height="600"></canvas>
+      <div id="victory-ui">
+        <div class="victory-msg">Parabéns! Você completou todas as fases.</div>
+        <div class="victory-row">
+          <div id="final-score"></div>
+          <button class="btn" id="btn-hard-start">🔥 Modo Difícil</button>
+          <button class="btn green" id="btn-play-again">Jogar novamente</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-hard-end">
+      <h1 class="title" id="he-title" style="font-size:34px;">💀 FIM DE JOGO</h1>
+      <div class="subtitle" id="he-sub" style="font-size:15px;color:#fff;"></div>
+      <div class="pixel-box" style="margin-top:14px;padding:10px 16px 12px;width:560px;max-width:94%;">
+        <div style="font-weight:900;color:var(--red-dark);margin-bottom:6px;">🔥 PONTOS — MODO DIFÍCIL</div>
+        <table id="he-table">
+          <thead><tr><th>Tentativa</th><th>Fase</th><th>Pontos</th><th>Resultado</th></tr></thead>
+          <tbody id="he-body"></tbody>
+        </table>
+        <div id="he-best" style="margin-top:8px;font-size:12px;font-weight:800;color:#4e3620;"></div>
+      </div>
+      <div style="display:flex;gap:14px;margin-top:18px;">
+        <button class="btn" id="btn-he-retry">🔥 Tentar novamente</button>
+        <button class="btn dark" id="btn-he-menu">Menu</button>
+      </div>
+    </div>
+
+    <!-- ===== Tutorial ===== -->
+    <div class="screen sub-screen" id="screen-tutorial">
+      <h1 class="title">📖 Como jogar</h1>
+      <div class="pixel-box menu-panel" style="width:700px;max-width:96%;">
+        <div class="tut-row"><div class="tut-ico">🚶</div><div class="tut-txt"><b>Andar:</b> use as setas ou <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> para se mover pela pizzaria.</div></div>
+        <div class="tut-row"><div class="tut-ico">❗</div><div class="tut-txt"><b>Atender:</b> quando um cliente sentar, chegue perto da mesa e aperte <span class="key">E</span> para anotar o pedido.</div></div>
+        <div class="tut-row"><div class="tut-ico">🍳</div><div class="tut-txt"><b>Cozinha:</b> vá até a porta COZINHA (canto de baixo, à direita), monte a pizza e a bebida do pedido e clique em PRONTO!</div></div>
+        <div class="tut-row"><div class="tut-ico">🍕</div><div class="tut-txt"><b>Entregar:</b> leve a pizza até a mesa do cliente. Pedido errado custa uma tentativa (❤️).</div></div>
+        <div class="tut-row"><div class="tut-ico">💵</div><div class="tut-txt"><b>Receber:</b> depois que o cliente comer, passe perto da mesa para pegar o dinheiro.</div></div>
+        <div class="tut-row"><div class="tut-ico">🎯</div><div class="tut-txt"><b>Meta:</b> junte o valor da fase antes do tempo acabar e use o dinheiro na loja. <span class="key">ESC</span> pausa o jogo.</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn dark" id="btn-tut-back">← Menu</button>
+        <button class="btn green" id="btn-tut-ok">Entendi! Jogar ▶</button>
+      </div>
+    </div>
+
+    <!-- ===== Configurações ===== -->
+    <div class="screen sub-screen" id="screen-settings">
+      <h1 class="title">⚙ Configurações</h1>
+      <div class="pixel-box menu-panel" style="width:560px;max-width:96%;">
+        <div class="cfg-vol-row"><label for="cfg-music">🎵 Música</label><input type="range" id="cfg-music" min="0" max="100" step="5" value="100"><span class="vv" id="cfg-music-val">100%</span></div>
+        <div class="cfg-vol-row"><label for="cfg-sfx">🔔 Efeitos</label><input type="range" id="cfg-sfx" min="0" max="100" step="5" value="100"><span class="vv" id="cfg-sfx-val">100%</span></div>
+        <div class="cfg-row"><label for="cfg-song">🎼 Trilha sonora</label>
+          <select id="cfg-song" class="cfg-sel" style="max-width:300px" aria-label="Escolher a música ou modo automático"></select></div>
+        <div class="cfg-row"><span id="cfg-song-now" aria-live="polite">♪ —</span><button type="button" class="btn secondary cfg-tog" id="btn-cfg-next">⏭ Próxima</button></div>
+        <div class="cfg-sep"></div>
+        <div class="cfg-row"><label for="cfg-cb">🎨 Modo de daltonismo</label>
+          <select id="cfg-cb" class="cfg-sel" aria-label="Modo de daltonismo">
+            <option value="none">Normal (sem filtro)</option>
+            <option value="protan">Protanopia (vermelho)</option>
+            <option value="deutan">Deuteranopia (verde)</option>
+            <option value="tritan">Tritanopia (azul e amarelo)</option>
+            <option value="achro">Acromatopsia (tons de cinza)</option>
+          </select></div>
+        <div class="cfg-row"><span>◐ Alto contraste</span><button type="button" class="btn secondary cfg-tog" id="btn-cfg-contrast" aria-pressed="false">Desligado</button></div>
+        <div class="cfg-row"><span>🔠 Texto maior</span><button type="button" class="btn secondary cfg-tog" id="btn-cfg-bigtext" aria-pressed="false">Desligado</button></div>
+        <div class="cfg-row"><span>🌀 Reduzir movimento</span><button type="button" class="btn secondary cfg-tog" id="btn-cfg-motion" aria-pressed="false">Desligado</button></div>
+        <div class="cfg-row"><span>🗣️ Locução por voz (acessibilidade)</span><button type="button" class="btn secondary cfg-tog" id="btn-cfg-narr" aria-pressed="false" aria-label="Locução por voz: desligada">Desligada</button></div>
+        <p class="cfg-note">Atalhos durante o jogo: <b>M</b> liga/desliga a locução, <b>R</b> repete o pedido, <b>H</b> ouve a ajuda e <b>N</b> troca a música.</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn dark" id="btn-cfg-back">← Voltar ao menu</button>
+        <button class="btn secondary" id="btn-cfg-reset">↺ Restaurar acessibilidade</button>
+        <button class="btn secondary" id="btn-pizza-tela-cheia" type="button" aria-keyshortcuts="F4">Tela cheia</button>
+        <button class="btn orange" id="btn-pizza-calibrar" type="button" aria-haspopup="dialog">Calibrar fliperama</button>
+        <button class="btn" id="btn-cfg-tut">📖 Ver como jogar</button>
+      </div>
+    </div>
+
+    <!-- ===== Personalizar funcionário ===== -->
+    <div class="screen sub-screen" id="screen-custom">
+      <h1 class="title">🎨 Personalizar funcionário</h1>
+      <div class="cz-wrap">
+        <div class="pixel-box menu-panel" style="width:380px;">
+          <canvas id="cz-preview" width="340" height="240"></canvas>
+          <div class="btn-row" style="margin-top:12px;"><button class="btn secondary" id="btn-cz-turn">🔄 Girar</button></div>
+          <div class="cz-name-row"><label class="cz-label" for="cz-name">NOME</label><input type="text" id="cz-name" maxlength="12" placeholder="Digite seu nome" autocomplete="off" spellcheck="false" aria-label="Nome do funcionário"></div>
+        </div>
+        <div class="pixel-box menu-panel" style="width:430px;">
+          <div id="cz-rows"></div>
+          <div id="cz-acc" class="cz-row" style="align-items:flex-start;"></div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn" id="btn-cz-random">🎲 Aleatório</button>
+            <button class="btn dark" id="btn-cz-reset">↺ Padrão</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn green" id="btn-cz-back">✔ Pronto, voltar ao menu</button></div>
+    </div>
+
+    <!-- ===== Conquistas ===== -->
+    <div class="screen sub-screen" id="screen-achievements">
+      <h1 class="title" id="ach-title">🏆 Conquistas</h1>
+      <div id="ach-grid" role="list" aria-label="Lista de conquistas"></div>
+      <div class="menu-hint" id="ach-hint">Setas (ou W A S D) passam de conquista em conquista • Home/End • Esc volta ao menu</div>
+      <div class="btn-row"><button class="btn dark" id="btn-ach-back">← Voltar ao menu</button></div>
+    </div>
+    <div id="ach-toast"><div class="te"></div><div><div class="tt">🏆 CONQUISTA DESBLOQUEADA</div><div class="tn"></div></div></div>
+
+    <footer class="credit">Pizza Club — Pizzaria Tycoon</footer>
+  </div>
+</div>
+
+
+<dialog id="cal-dialogo" aria-labelledby="cal-titulo">
+  <h2 id="cal-titulo">Calibração do fliperama</h2>
+  <p>Calibre o joystick e as botoeiras do Pizza Club. Na coluna Ações, você pode marcar mais de uma opção para cada entrada.</p>
+  <label>Tipo de entrada <select id="cal-modo"><option value="usb">Controle USB (Gamepad)</option><option value="teclado">Placa que envia teclas</option></select></label>
+  <div id="cal-usb">
+    <label>Dispositivo <select id="cal-dispositivo"></select></label>
+    <button id="cal-repouso" type="button">1. Registrar repouso</button>
+    <small>Solte as botoeiras e centralize o joystick. Controle do perfil: <span id="cal-origem"></span>.</small>
+    <label>Leitura do eixo <select id="cal-eixo"><option value="auto">Automática</option><option value="axis">Analógico</option><option value="hat">POV / Hat</option></select></label>
+    <label>Sinal <select id="cal-sinal"><option value="">Automático</option></select></label>
+  </div>
+  <div class="cal-botoes">
+    <button id="cal-sequencia" type="button">Calibrar os 9 comandos</button>
+    <button id="cal-pular" type="button">Pular etapa</button>
+    <button id="cal-cancelar" type="button">Cancelar captura</button>
+  </div>
+  <output id="cal-status" aria-live="polite"></output>
+  <p id="cal-ativos">Ativos: nenhum</p>
+  <table><thead><tr><th>Comando</th><th>Sinal</th><th>Ações</th><th>Ajuste</th></tr></thead><tbody id="cal-linhas"></tbody></table>
+  <div class="cal-botoes">
+    <label>Importar perfil JSON <input id="cal-importar" type="file" accept=".json,application/json"></label>
+    <button id="cal-exportar" type="button">Exportar perfil</button>
+  </div>
+  <div class="cal-botoes">
+    <button id="cal-salvar" type="button">Aplicar e salvar</button>
+    <button id="cal-padrao" type="button">Restaurar padrão</button>
+    <button id="cal-fechar" type="button">Voltar sem salvar</button>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="audio.js"></script>
+<script src="entities.js"></script>
+<script src="pizza-sinais.js"></script>
+<script src="pizza-perfil.js"></script>
+<script src="pizza-calibracao.js"></script>
+<script src="pizza-entrada.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+<script src="pizza-tela-cheia.js"></script>
+</body>
+</html>
