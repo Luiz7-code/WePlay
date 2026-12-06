@@ -4,22 +4,22 @@
 
 A integração Arcade está incorporada à `main`. Execução offline por `index.html`, recursos locais e integração independente dos outros jogos. Teclado/mouse continuam funcionando para desenvolvimento, mas as instruções do jogador são sempre de fliperama. F8 abre a manutenção.
 
-O usuário confirmou funcionamento físico das quatro botoeiras no Windows. Relato anterior da ARC-968: Generic USB Joystick, Vendor 0079 / Product 0006, 12 botões, 10 eixos, nove sinais e simultaneidade funcionando por file://. A9 repousa em aproximadamente 3,285714. **O gabinete Linux Mint e o painel completo ainda precisam de validação física.**
+O usuário confirmou K1–K4 no Windows e forneceu em 04/12/2026 a calibração de L1 e das quatro direções; o perfil completo está incluído no arquivo do jogo. Relato anterior da ARC-968: Generic USB Joystick, Vendor 0079 / Product 0006, 12 botões, 10 eixos, nove sinais e simultaneidade funcionando por file://. A9 repousa em aproximadamente 3,285714. **O gabinete Linux Mint e o painel completo ainda precisam de validação física.**
 
 ## Painel oficial
 
-| Posição | Comando técnico | Cor | Referência Windows | Ação |
+| Posição | Comando técnico | Símbolo | Referência Windows | Ação |
 |---|---|---|---|---|
-| Inferior esquerdo | K1 | Preto | B0 | Coletar reciclável |
-| Superior esquerdo | K2 | Verde | B1 | Armazenar eletrônico |
-| Inferior central | K3 | Preto | B2 | Plantar |
-| Superior direito | K4 | Preto | B3 | Pular / confirmar |
-| Último à direita | L1 (antigo K5) | Verde | A calibrar | Iniciar / pausar |
-| À esquerda | Joystick | Verde | A calibrar | Navegar |
+| Inferior esquerdo | K1 | △ Triângulo | B0 | Coletar reciclável |
+| Superior esquerdo | K2 | × X | B1 | Pausar / retomar / confirmar |
+| Inferior central | K3 | ★ Estrela | B2 | Armazenar eletrônico |
+| Superior direito | K4 | □ Quadrado | B3 | Plantar |
+| Último à direita | L1 (antigo K5) | ○ Círculo | B6 | Pular / pulo duplo |
+| À esquerda | Joystick | Verde | A0 / A1 | Navegar |
 
 Botão branco isolado: **alimentação elétrica**, sem função no software. Não presumir índices Windows no Linux.
 
-A representação Canvas (`panel-art.js`) conserva essa posição e essas cores. Símbolos, bordas e marcadores identificam ações sem depender só da cor. Suporta múltiplos destaques, direções e dois acionamentos. Os brilhos de acessibilidade dos objetos permanecem azul/recicláveis, vermelho/perigo, laranja/eletrônicos e verde/sementes/canteiros.
+A representação Canvas (`panel-art.js`) conserva essa posição, com superfícies claras e símbolos pretos vetoriais. Símbolos, bordas e marcadores identificam ações sem depender só da cor. Suporta múltiplos destaques, direções e dois acionamentos. Os brilhos de acessibilidade dos objetos permanecem azul/recicláveis, vermelho/perigo, laranja/eletrônicos e verde/sementes/canteiros.
 
 ## Calibrar e salvar permanentemente — caminho principal
 
@@ -108,7 +108,7 @@ O script identifica sua própria pasta, verifica Python 3.8+, inicia ou reutiliz
 TECHNOMONSTER_BROWSER=firefox sh iniciar-technomonster.sh
 ```
 
-O jogo será servido em `http://127.0.0.1:8765/index.html`. Mantenha o auxiliar em execução enquanto joga; ele grava cada corrida em `data/scores.json`, cria backup, sincroniza o arquivo em disco e usa substituição atômica sob bloqueio concorrente. Ao reiniciar o auxiliar, os recordes são carregados do arquivo. O script guarda o log em `~/.cache/technomonster/local-save.log`. Para encerrar o auxiliar, feche o processo Python correspondente ou reinicie o equipamento.
+O jogo será servido em `http://127.0.0.1:8765/index.html`. Mantenha o auxiliar em execução enquanto joga; ele grava cada corrida em `data/scores.json`, cria backup, sincroniza o arquivo em disco e usa substituição atômica sob bloqueio concorrente. Ao reiniciar o auxiliar, os recordes são carregados do arquivo. O script guarda o log em `~/.cache/technomonster/local-save.log`. Fechar o navegador não encerra o auxiliar: ele permanece disponível para a próxima partida. Novas execuções reutilizam a mesma instância; outra cópia ou serviço ocupando a porta não é encerrado nem substituído.
 
 Também é possível iniciar o auxiliar manualmente:
 
@@ -118,6 +118,34 @@ python3 arcade/local-save.py
 
 Depois abra a URL local acima. Em manutenção, F8 mostra **Auxiliar Python (localhost)** quando a API local está respondendo. Não use a URL de outro jogo: o servidor só atende loopback e recusa requisições que não pertençam à origem local autorizada. Os arquivos de pontuação não são publicados como conteúdo HTTP estático.
 
+### Argumentos opcionais do navegador
+
+`TECHNOMONSTER_BROWSER` contém somente o executável, nunca uma linha de comando. Passe os argumentos depois do nome do script; cada argumento é preservado com `"$@"`, sem `eval` ou divisão de texto. A URL local é adicionada ao final. Sem configuração, permanece a abertura pelo navegador padrão com `xdg-open`.
+
+```sh
+TECHNOMONSTER_BROWSER=firefox sh iniciar-technomonster.sh
+TECHNOMONSTER_BROWSER=firefox sh iniciar-technomonster.sh --kiosk
+TECHNOMONSTER_BROWSER=google-chrome sh iniciar-technomonster.sh --new-window
+TECHNOMONSTER_BROWSER=microsoft-edge sh iniciar-technomonster.sh --new-window
+TECHNOMONSTER_BROWSER=firefox sh iniciar-technomonster.sh --profile "/caminho/perfil do fliperama"
+```
+
+Use o nome real do navegador instalado. Argumentos exigem um navegador explícito; não são repassados ao `xdg-open`. O separador opcional `--` permite encaminhar um primeiro argumento que coincida com uma opção do script. Quiosque é opcional: o launcher compartilhado não é alterado.
+
+### Encerramento manual seguro
+
+Na pasta da cópia que deseja encerrar:
+
+```sh
+sh iniciar-technomonster.sh --stop
+# Alternativa direta, inclusive no Windows (use python se necessário):
+python3 arcade/local-save.py --stop
+```
+
+O comando confere a identidade do projeto, a instância ativa e uma credencial local exclusiva em `data/.local-server.json`. Solicita o encerramento por loopback; não procura nem mata processos por nome, PID ou porta. O token usado pelo navegador para salvar pontuações/calibração não permite encerrar o servidor. A pasta `data/` não é servida como arquivo estático, nem versionada. No Linux, o arquivo de controle é criado com acesso somente ao usuário.
+
+Arquivo de controle ausente, inválido, antigo ou pertencente a outra instância causa recusa segura. Nenhum processo de outro jogo é encerrado. Instâncias antigas, iniciadas antes deste mecanismo, precisam ser fechadas manualmente no terminal que as iniciou; não há tentativa de matar processos automaticamente. Feche o jogo antes do encerramento manual para evitar novas corridas enquanto o arquivo estiver indisponível. Pontuações, backup e calibração são preservados.
+
 ### Integração com o menu externo
 
 Sem alterar o launcher compartilhado, configure apenas a entrada do TechnoMonster para executar `sh "/caminho/para/technomonster/iniciar-technomonster.sh"`. Se o launcher aceitar somente uma URL, configure-o para `http://127.0.0.1:8765/index.html`, garantindo que o auxiliar tenha sido iniciado antes; o script é a opção recomendada pois inicia e verifica o serviço. A URL `file://.../index.html` continua disponível quando o armazenamento nativo de pasta funcionar.
@@ -126,11 +154,11 @@ Em caso de JSON principal inválido, o sistema tenta recuperar a cópia `.bak` v
 
 ## Operação do jogo
 
-- Joystick escolhe; superior direito confirma. No nickname, selecione letras, apagar e OK.
-- Superior direito pula; solte e pressione de novo para pulo duplo.
-- Inferior esquerdo coleta, superior esquerdo armazena, inferior central planta.
-- Último à direita inicia, pausa e retoma. Pausa oferece Continuar, Sair para o menu e Reiniciar corrida; durante tutorial, a terceira opção é Repetir etapa.
-- Na introdução, superior direito pula e superior esquerdo alterna o som. O navegador ainda pode bloquear áudio por sua política de autoplay; validar no gabinete.
+- Joystick escolhe; × confirma. No nickname, selecione letras, apagar e OK.
+- ○ pula; solte e pressione de novo para pulo duplo.
+- △ coleta, ★ armazena, □ planta.
+- × inicia, pausa e confirma a opção selecionada na pausa. Pausa oferece Continuar, Sair para o menu e Reiniciar corrida; durante tutorial, a terceira opção é Repetir etapa.
+- Na introdução, × pula a abertura e ★ alterna o som. ○ só atua durante a partida. O navegador ainda pode bloquear áudio por sua política de autoplay; validar no gabinete.
 - Saída do treino ocorre pelas opções de pausa. O tutorial mantém suas dez etapas, objetos, checkpoints, física e conclusão originais.
 - Teclas originais e mouse continuam ativos internamente. F8 é exclusivo de manutenção; não é apresentado como instrução ao jogador.
 
@@ -150,7 +178,7 @@ Perfis calibrados exigem identificação e quantidades de botões/eixos correspo
 
 ## Retorno externo — ainda desativado
 
-Combinação K2 + K4 (os dois superiores), duração `holdMs` configurável; padrão `null`. Liberação de qualquer um, foco, desconexão e interrupções reiniciam a contagem; um disparo por retenção. Pressões breves continuam pulando e armazenando imediatamente.
+Retenção conjunta de ★ (K3) + △ (K1), duração `holdMs` configurável; padrão `null`. Soltar qualquer um, perder foco, desconectar ou interromper a leitura reinicia a contagem. Um disparo por retenção, preservado nas mudanças de contexto, inclusive pausa. Pressões breves continuam coletando recicláveis e armazenando eletrônicos. × (K2) apenas pausa ou confirma e não participa do retorno. O retorno ao launcher continua desativado. A calibração elétrica permanece idêntica; só as funções mudaram.
 
 A futura ativação está centralizada em `ArcadeGame.externalReturn` (`enabled:false`, `handler:null`). A duração é parte do perfil. Não existe mecanismo de saída instalado. **Manter desativado até Gomes definir tempo e contrato do launcher.** Não presumir caminho, fechar janela ou atribuir função ao botão branco.
 
@@ -204,3 +232,20 @@ Testes de navegador exigem Playwright/navegador já instalados na máquina de de
 5. Definir com Gomes a duração e o mecanismo de retorno externo; somente então ativá-lo.
 
 O código integrado está na `main`; nenhuma alteração no launcher externo foi feita. O relato de funcionamento de quatro botoeiras no Windows é físico; as verificações desta rodada são remotas/simuladas e não substituem a validação Linux Mint.
+
+## Verificações de manutenção
+
+- `python scripts/check-references.py`: caminhos locais e capitalização exata.
+- `python arcade/tests/server-lifecycle.test.py`: servidor isolado, reutilização e encerramento autenticado; recusa outra cópia/serviço.
+- `python scripts/test-launcher.py`: inicializador real com navegador simulado, argumentos literais, aberturas simultâneas, logs e parada. Exige shell POSIX e porta 8765 livre; recusa testar se houver um serviço existente. No Windows, configure `TEST_SHELL` para o `sh.exe` do Git Bash.
+- `node scripts/test-assets.cjs`: decodifica todas as imagens, fontes e trilhas de execução via `file://`, com rede bloqueada. Usa a mesma configuração Playwright dos demais testes de navegador.
+
+Os testes existentes de tutorial, Arcade, calibração, pontuações e encerramentos permanecem necessários. Os estudos em `docs/arte/` não são dependências do jogo. `*.sh` mantém LF por `.gitattributes`, inclusive quando o checkout ocorre no Windows.
+
+## Perfil físico confirmado em 04/12/2026
+
+O arquivo `arcade-config.js` inclui os nove comandos: K1=B0, K2=B1, K3=B2, K4=B3, L1=B6; cima=A1 negativo, baixo=A1 positivo, esquerda=A0 negativo, direita=A0 positivo. O neutro de A0/A1 foi preservado com a precisão do JSON exportado: `-0.003921568393707275` (aproximadamente -0,004). A9 não é usado para navegar.
+
+O export recebido continha K1–K4 vazios; esses campos foram preenchidos com as quatro ligações anteriormente confirmadas, sem apagar as funções existentes. O perfil identifica a controladora `Generic   USB  Joystick   (Vendor: 0079 Product: 0006)`, com 12 botões e 10 eixos. Não é necessário importar o JSON para usar este padrão. O joystick navega nas interfaces; ○ continua sendo o botão de pulo durante a partida.
+
+A calibração F8 permanece disponível. Uma configuração antiga salva no navegador contra o arquivo anterior (`null`) deixa de prevalecer quando este novo arquivo é carregado; uma nova calibração pode ser salva normalmente. O perfil mantém `holdMs: null` e o retorno externo desativado. No Linux Mint, confirme rapidamente a detecção e as direções: se o identificador ou os sinais diferirem, use F8 para recalibrar, sem alterar o restante do jogo.

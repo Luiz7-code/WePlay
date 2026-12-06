@@ -1,6 +1,7 @@
-// Visual language: ink outlines, oxidized copper, sea glass and warm paper.
+// Archived visual study: futuristic night city. Not loaded by the game.
+// Background lighting is restrained; saturated halos belong to gameplay cues.
 // Rendering only: world coordinates and collision boxes belong to the simulation.
-const ART = { ink: '#102d35', paper: '#f5e7be', mint: '#a8df9b', teal: '#368b89', copper: '#d98d61' };
+const ART = { ink: '#111b32', paper: '#e1edf5', mint: '#a8df9b', teal: '#657fa6', copper: '#b4a3d4' };
 // Accessibility requirement: blue = eat, red = damage, orange = collect,
 // green = seeds and planting beds. Preserve these semantic cues in future art edits.
 // These cues must remain visible regardless of proximity or environmental palette.
@@ -33,15 +34,21 @@ function paintCity() {
   if(gameState==='PLAYING') { artClock++; visualClean+=(Math.min(1,totalCleanActions/CITY_TRANSFORMATION_POINTS)-visualClean)*0.012; }
   const c=visualClean, t=artClock, horizon=GROUND_Y;
   const sky=ctx.createLinearGradient(0,0,0,horizon);
-  sky.addColorStop(0,interpolateColor('#182f46','#487f92',c));
-  sky.addColorStop(.65,interpolateColor('#687b80','#9bc5b4',c));
-  sky.addColorStop(1,interpolateColor('#d9a885','#f3d9a2',c));
+  sky.addColorStop(0,interpolateColor('#101329','#264b70',c));
+  sky.addColorStop(.65,interpolateColor('#303254','#647f9d',c));
+  sky.addColorStop(1,interpolateColor('#6a607d','#acd1c9',c));
   ctx.fillStyle=sky; ctx.fillRect(0,0,canvas.width,canvas.height);
   const sunX=canvas.width*.76, sunY=Math.max(115,horizon*.28);
   const glow=ctx.createRadialGradient(sunX,sunY,40,sunX,sunY,160);
-  glow.addColorStop(0,'rgba(244,213,162,.22)'); glow.addColorStop(1,'rgba(244,213,162,0)');
+  glow.addColorStop(0,'rgba(177,191,226,.16)'); glow.addColorStop(1,'rgba(177,191,226,0)');
   ctx.fillStyle=glow; ctx.fillRect(sunX-160,sunY-160,320,320);
-  artOval(sunX,sunY,59,59,'#f0c79a');
+  artOval(sunX,sunY,39,39,'#c4cadc');
+  artOval(sunX+12,sunY-9,34,34,interpolateColor('#292d4b','#577b98',c));
+  for(let star=0;star<45;star++) {
+    const sx=artNoise(star+500)*canvas.width,sy=artNoise(star+800)*Math.max(90,horizon*.53);
+    ctx.save();ctx.globalAlpha=(1-c)*(.18+artNoise(star)*.4);
+    artRect(sx,sy,1.5,1.5,'#dee5ef');ctx.restore();
+  }
   // Long painted cloud banks, with a slow drift independent of world generation.
   for(let i=0;i<7;i++) {
     const x=((i*337-t*.09)%(canvas.width+400)+canvas.width+400)%(canvas.width+400)-200;
@@ -50,48 +57,49 @@ function paintCity() {
   }
   // Continuous deterministic architecture avoids seams when parallax wraps.
   for(let layer=0;layer<3;layer++) {
-    const step=[150,210,260][layer], offset=distance*[.32,.85,1.65][layer];
+    const step=[125,185,270][layer], offset=distance*[.32,.85,1.65][layer];
     const start=Math.floor(offset/step)-1;
     for(let i=start;i<(offset+canvas.width)/step+1;i++) {
       const x=i*step-offset, n=artNoise(i+layer*90), w=step-14;
-      const h=[130,205,265][layer]+n*[170,150,100][layer];
+      const h=[220,220,240][layer]+n*[210,185,140][layer];
       const y=horizon-h;
-      const shade=[interpolateColor('#697d87','#7fa7a4',c),interpolateColor('#3f5e6b','#5c8d89',c),interpolateColor('#254652','#396c6c',c)][layer];
-      artRect(x,y,w,h,shade,3);
-      artRect(x+12,y-10,w-24,12,shade);
-      if(layer===0) { artRect(x+w*.5,y-32,3,24,shade); continue; }
+      const shade=[interpolateColor('#444867','#7896aa',c),interpolateColor('#303b59','#557b92',c),interpolateColor('#202d48','#35596f',c)][layer];
+      // Faceted towers and stepped crowns replace the old port architecture.
+      ctx.fillStyle=shade;ctx.beginPath();ctx.moveTo(x,y+22);
+      ctx.lineTo(x+22,y);ctx.lineTo(x+w-30,y);ctx.lineTo(x+w,y+30);
+      ctx.lineTo(x+w,horizon);ctx.lineTo(x,horizon);ctx.closePath();ctx.fill();
+      artRect(x+w*.3,y-16,w*.4,20,shade,2);
+      if(layer===0) { artRect(x+w*.5,y-48,2,32,shade); continue; }
       artRect(x+w-22,y+6,20,h-6,'rgba(9,32,42,.18)');
       artRect(x+12,y+12,w-42,4,'rgba(239,222,184,.15)');
       for(let row=0;row<Math.floor((h-40)/39);row++) {
         for(let col=0;col<Math.floor((w-32)/28);col++) {
           const wx=x+16+col*28, wy=y+30+row*39;
           const lit=artNoise(i*31+row*7+col)>.52;
-          artRect(wx,wy,12,21,lit?'#c6b88a':'#1e404c',2);
+          artRect(wx,wy,12,21,lit?'#8b9ebd':'#17253f',1);
           artRect(wx,wy+17,15,3,'rgba(9,28,35,.28)');
-          if(lit) artRect(wx+2,wy+2,3,15,'#edce94');
+          if(lit) artRect(wx+2,wy+2,3,15,'#b7c5d7');
         }
       }
       if(layer===2) {
-        if(n>.55) {
-          // A sawtooth workshop roof breaks the apartment-block silhouette.
-          ctx.fillStyle=shade; ctx.beginPath(); ctx.moveTo(x,y);
-          for(let k=0;k<w-30;k+=50) {ctx.lineTo(x+k+40,y-27);ctx.lineTo(x+k+40,y);}
-          ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();
-          for(let k=0;k<w-30;k+=50) artLine([[x+k+7,y-3],[x+k+36,y-22]],'#769991',2);
-        }
-        // Water tanks, ventilation stacks, exterior plumbing and shop awnings.
-        artRect(x+27,y-37,35,28,'#49696d',5); artOval(x+44,y-37,18,5,'#8c9c91');
-        artLine([[x+30,y-10],[x+28,y],[x+60,y],[x+57,y-10]],ART.ink,3);
-        artLine([[x+w-30,y+30],[x+w-30,horizon-12]],'#74928b',3);
-        artRect(x+17,horizon-54,65,54,'#193843',3);
-        artRect(x+12,horizon-60,80,10,ART.copper,2);
-        for(let a=0;a<5;a++) artRect(x+13+a*16,horizon-60,8,10,'#f0c99b');
+        artLine([[x+7,horizon-15],[x+7,y+25],[x+25,y+7],[x+w-33,y+7]],'#596782',2);
+        artLine([[x+w-10,y+40],[x+w-10,horizon-30]],'#716b98',3);
+        // Antenna arrays, solar panels and utility ducts; deliberately no signs.
+        artLine([[x+46,y-15],[x+46,y-63]],'#8190a9',2);
+        artLine([[x+32,y-42],[x+60,y-42]],'#8190a9',2);
+        artOval(x+46,y-65,3,3,'#bdc6da');
+        artRect(x+83,y-29,66,18,'#17253e',2);
+        for(let cell=0;cell<5;cell++) artRect(x+87+cell*12,y-26,9,12,'#5a6a8b',1);
+        artLine([[x+w-30,y+30],[x+w-30,horizon-12]],'#4e637e',4);
+        artRect(x+17,horizon-54,65,54,'#142138',3);
+        artLine([[x+22,horizon-4],[x+22,horizon-48],[x+77,horizon-48],[x+77,horizon-4]],'#8497b6',2);
+        artLine([[x+49,horizon-44],[x+49,horizon]],'#556c89',2);
         if(n<.4) {
           for(let floor=1;floor<4;floor++) {
             const by=horizon-floor*65;
-            artRect(x+100,by,70,4,'#153640');
-            artLine([[x+103,by],[x+103,by-15],[x+166,by-15],[x+166,by]],'#87a399',1);
-            for(let k=114;k<166;k+=12) artLine([[x+k,by],[x+k,by-15]],'#87a399',1);
+            artRect(x+100,by,70,4,'#142137');
+            artRect(x+103,by-15,63,15,'rgba(137,158,190,.16)',2);
+            artLine([[x+103,by-15],[x+166,by-15]],'#8295b2',1);
           }
         }
         if(c>.05) {
@@ -102,18 +110,18 @@ function paintCity() {
       }
     }
   }
-  // Distant birds are atmospheric silhouettes, never obstacles.
+  // Distant automated transit, strictly decorative and without collision.
   for(let i=0;i<4;i++) {
     const bx=((canvas.width*.3+i*38+t*.13)%(canvas.width+80))-40,by=130+i%2*17;
-    const wing=Math.sin(t*.045+i)*3;
-    artLine([[bx-5,by+wing],[bx,by+2],[bx+5,by+wing]],'#355665',1);
+    artRect(bx,by,18,4,'#7a829e',2);
+    artRect(bx+4,by-2,8,2,'#9ea9bf',1);
   }
   // Quayside lamps and cable silhouettes add a human scale to the city.
   const off=distance*2.7;
   for(let i=Math.floor(off/440)-1;i<(off+canvas.width)/440+1;i++) {
     const x=i*440-off;
-    artLine([[x,horizon],[x,horizon-170],[x+28,horizon-184],[x+54,horizon-184]],'#183c46',5);
-    artRect(x+41,horizon-187,25,7,ART.ink,3);
+    artLine([[x,horizon],[x,horizon-170],[x+28,horizon-184],[x+54,horizon-184]],'#18253e',5);
+    artRect(x+41,horizon-187,25,7,ART.ink,2);
     artOval(x+54,horizon-179,9,3,ART.paper);
     ctx.save(); ctx.globalAlpha=.045; ctx.fillStyle=ART.paper; ctx.beginPath(); ctx.moveTo(x+48,horizon-177); ctx.lineTo(x-12,horizon); ctx.lineTo(x+120,horizon); ctx.closePath(); ctx.fill(); ctx.restore();
   }
@@ -122,10 +130,14 @@ function paintCity() {
     if(seg.x>canvas.width || seg.x+seg.width<0) continue;
     const x=seg.x,w=seg.width;
     if(seg.type==='ASPHALT') {
-      artRect(x,horizon,w,canvas.height-horizon,'#183941');
-      artRect(x,horizon,w,10,'#a1afa0'); artRect(x,horizon+10,w,7,'#496b68');
-      for(let k=0;k<w;k+=66) { artRect(x+k,horizon+2,1,8,'#5a7a74'); artRect(x+k+9,horizon+29,43,3,'#254951'); }
-      artRect(x,horizon+63,w,2,'#31535b');
+      artRect(x,horizon,w,canvas.height-horizon,'#17243a');
+      artRect(x,horizon,w,7,'#a7b3c4'); artRect(x,horizon+7,w,8,'#4b5a78');
+      for(let k=0;k<w;k+=90) {
+        artRect(x+k,horizon+2,1,5,'#455778');
+        artLine([[x+k+9,horizon+26],[x+k+35,horizon+26],[x+k+45,horizon+39],[x+k+75,horizon+39]],'#455572',2);
+        artRect(x+k+9,horizon+24,4,4,'#a29cbc',1);
+      }
+      artRect(x,horizon+63,w,2,'#384966');
     } else {
       sea=seg.seaType;
       const water=ctx.createLinearGradient(0,horizon,0,canvas.height);
@@ -153,9 +165,9 @@ function paintCity() {
 function paintPlatforms() {
   for(const p of platforms) {
     const x=p.x,y=p.y,w=p.width,h=GAME_CONFIG.PLATFORM_HEIGHT;
-    artRect(x,y,w,h,ART.ink,3); artRect(x+2,y+2,w-4,6,'#b7c4ac',2);
-    artRect(x+3,y+9,w-6,h-12,'#486e70');
-    for(let k=18;k<w-16;k+=36) artLine([[x+k,y+11],[x+k+12,y+h-4],[x+k+24,y+11]],'#244b55',2);
+    artRect(x,y,w,h,ART.ink,4); artRect(x+2,y+2,w-4,6,'#c1cbd9',2);
+    artRect(x+3,y+9,w-6,h-12,'#495c7c');
+    for(let k=18;k<w-16;k+=36) artRect(x+k,y+12,20,3,'#8998b2',1);
     artRect(x+7,y+2,24,4,ART.copper); artRect(x+w-31,y+2,24,4,ART.copper);
     for(const k of [6,w-8]) artOval(x+k,y+14,2,2,ART.paper);
   }
@@ -194,7 +206,7 @@ function paintItems() {
     }
     ctx.restore();
     if(isPlayerNearItem(item)) {
-      const label={RECICLAVEL:'♻ COLETAR',ELETRONICO:'↓ ARMAZENAR',SEMENTE:'SEMENTE',CANTEIRO:'+ PLANTAR'}[item.type];
+      const label={RECICLAVEL:'△ COLETAR',ELETRONICO:'★ ARMAZENAR',SEMENTE:'SEMENTE',CANTEIRO:'□ PLANTAR'}[item.type];
       const labelX=Math.max(74,Math.min(canvas.width-74,x));
       artRect(labelX-70,y-49,140,25,ART.ink,7); typeText(label,labelX,y-32,{role:'label',size:14,color:ART.paper,align:'center',maxWidth:128});
     }
